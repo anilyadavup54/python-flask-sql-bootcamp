@@ -1,27 +1,55 @@
-# Product catalog: product code (SKU) -> product details
+# Product catalog
 catalog = {
     "NB-001": {"name": "Notebook", "price": 50, "stock": 25},
     "PN-001": {"name": "Pen", "price": 10, "stock": 100},
     "PC-001": {"name": "Pencil", "price": 5, "stock": 0},
 }
 
-# Ask for a product code and clean it
+minimum_order_quantity = 5
+
+# Ask for product code
 code = input("Enter product code: ").strip().upper()
 
-# Find the product safely (None if the code is not in the catalog)
+# Find product
 product = catalog.get(code)
 
 if product is None:
     print("Product not found.")
+
 else:
-    print(f"Found: {product['name']} | Price: Rs {product['price']} | Stock: {product['stock']}")
+    print(f"\nProduct: {product['name']}")
+    print(f"Price: Rs {product['price']}")
+    print(f"Available stock: {product['stock']}")
 
-    # Ask how many units were sold
-    quantity = int(input("Enter quantity sold: "))
+    if product["stock"] == 0:
+        print("Product is out of stock.")
 
-    if quantity <= product["stock"]:
-        # Update the stock in the catalog
-        product["stock"] = product["stock"] - quantity
-        print(f"Updated stock: {product['stock']}")
     else:
-        print(f"Not enough stock. Only {product['stock']} units available.")
+        try:
+            # Ask customer for purchase quantity
+            quantity = int(input("How many units do you want to buy? "))
+
+            if quantity <= 0:
+                print("Quantity must be greater than 0.")
+
+            elif quantity < minimum_order_quantity:
+                print(f"Minimum purchase quantity is {minimum_order_quantity}.")
+
+            elif quantity > product["stock"]:
+                print(f"Sorry! Only {product['stock']} units are available.")
+
+            else:
+                # Calculate total price
+                total_price = quantity * product["price"]
+
+                # Deduct purchased quantity
+                product["stock"] -= quantity
+
+                print("\nPurchase successful!")
+                print(f"Product: {product['name']}")
+                print(f"Quantity purchased: {quantity}")
+                print(f"Total amount: Rs {total_price}")
+                print(f"Remaining stock: {product['stock']}")
+
+        except ValueError:
+            print("Please enter a valid whole number.")
