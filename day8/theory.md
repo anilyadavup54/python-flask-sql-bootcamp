@@ -6,8 +6,7 @@
 2. Read an error message and find the line that caused it
 3. Handle expected errors with `try` and `except`
 4. Reject an invalid value with `ValueError`
-5. Pause a program with a breakpoint to inspect its variables
-6. Important terms
+5. Important terms
 
 ---
 
@@ -171,67 +170,8 @@ So **rejected input never changes the stock**. ✅
 
 ---
 
-## 5. Pause a Program with a Breakpoint
 
-Some bugs do **not** show an error. The program runs, but gives a **wrong answer**.
-To find these bugs, we **pause** the program and **look at the variables**.
-
-A **breakpoint** is a mark on a line where the program will **pause**.
-
-### Use a Breakpoint in VS Code
-
-1. Click to the **left of a line number**. A **red dot** appears. This is the breakpoint.
-2. Press **F5** (or **Run → Start Debugging**) and choose **Python File**.
-3. The program **pauses** at the red dot.
-4. Look at the **Variables** panel on the left to see the value of each variable.
-5. Use the buttons at the top:
-
-| Button | Key | What it does |
-|---|---|---|
-| **Continue** | F5 | Run until the next breakpoint |
-| **Step Over** | F10 | Run **one line** and pause again |
-| **Stop** | Shift + F5 | Stop debugging |
-
-### Example: Find the Bug
-
-This function should calculate an order total, but the answer is **wrong**:
-
-```python
-def calculate_order_total(items):
-    for item in items:
-        total = 0                                      # ❌ bug is here
-        total = total + item["price"] * item["quantity"]
-    return total
-
-items = [
-    {"price": 50, "quantity": 2},    # 100
-    {"price": 10, "quantity": 3},    # 30
-]
-print(calculate_order_total(items))  # Expected 130, but shows 30!
-```
-
-Put a breakpoint on the `total = total + ...` line and press **F10** a few times. In the Variables panel you will see:
-
-| Round | `total` before adding | Should be |
-|---|---|---|
-| 1 | 0 | 0 |
-| 2 | **0** ❌ | 100 |
-
-`total` goes back to **0** in every round, because `total = 0` is **inside** the loop.
-
-**Fix:** move `total = 0` **before** the loop.
-
-```python
-def calculate_order_total(items):
-    total = 0                                          # ✅ start once
-    for item in items:
-        total = total + item["price"] * item["quantity"]
-    return total
-```
-
----
-
-## 6. Important Terms
+## 5. Important Terms
 
 | Term | Simple Meaning |
 |---|---|
@@ -244,7 +184,6 @@ def calculate_order_total(items):
 | **`try` / `except`** | Try some code; if an expected error happens, handle it instead of crashing |
 | **`raise`** | Create an error yourself, with a clear message |
 | **Validation** | Checking that input is correct before using it |
-| **Breakpoint** | A mark where the program pauses so you can inspect it |
 | **Debugging** | Finding and fixing bugs |
 | **Step Over** | Run one line at a time while debugging |
 
@@ -293,5 +232,4 @@ git push
 - Read an error message from the **bottom up**: **what** went wrong, then **where**.
 - Use **`try` and `except`** to handle expected errors without crashing.
 - Use **`raise ValueError("message")`** to reject an invalid value with a clear message.
-- **Check first, change later**: rejected input must never change the stock.
-- Use a **breakpoint** to pause the program and inspect variables to find bugs.
+- **Check first, change later**: rejected input must never change the stock
