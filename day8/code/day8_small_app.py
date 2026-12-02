@@ -17,6 +17,9 @@
 # 1. PRODUCT DATABASE
 # ------------------------------------------------------------
 
+# Store all products in a dictionary.
+# Product code is the key, and product details are the value.
+
 inventory = {
 
     "PR101": {
@@ -61,8 +64,10 @@ inventory = {
 # 2. ORDER DATABASE
 # ------------------------------------------------------------
 
+# Store all customer orders in a list.
 order_history = []
 
+# Generate unique order IDs.
 next_order_id = 1001
 
 
@@ -73,19 +78,20 @@ next_order_id = 1001
 def get_integer(message: str) -> int:
     """
     Get a valid whole number from the user.
-    Handle ValueError if input is not an integer.
     """
 
     while True:
 
         try:
 
+            # Convert user input into an integer.
             value = int(input(message))
 
             return value
 
         except ValueError:
 
+            # Runs when input cannot be converted into an integer.
             print("Error: Please enter a valid whole number.")
 
 
@@ -99,8 +105,10 @@ def get_positive_integer(message: str) -> int:
 
         try:
 
+            # Reuse get_integer() to get a valid integer.
             value = get_integer(message)
 
+            # Raise an error if the number is zero or negative.
             if value <= 0:
 
                 raise ValueError(
@@ -111,6 +119,7 @@ def get_positive_integer(message: str) -> int:
 
         except ValueError as error:
 
+            # Display the error and ask again.
             print("Error:", error)
 
 
@@ -123,10 +132,12 @@ def get_positive_float(message: str) -> float:
 
         try:
 
+            # Convert user input into a decimal number.
             value = float(input(message))
 
             if value <= 0:
 
+                # Manually raise an error for invalid values.
                 raise ValueError(
                     "Price must be greater than zero."
                 )
@@ -149,6 +160,7 @@ def get_discount(message: str) -> float:
 
             value = float(input(message))
 
+            # Discount cannot be less than 0 or greater than 100.
             if value < 0 or value > 100:
 
                 raise ValueError(
@@ -172,8 +184,10 @@ def find_product(product_code: str) -> dict | None:
     Return None if the product does not exist.
     """
 
+    # Remove extra spaces and convert code to uppercase.
     product_code = product_code.strip().upper()
 
+    # .get() returns product details or None if not found.
     return inventory.get(product_code)
 
 
@@ -188,12 +202,14 @@ def display_products() -> None:
 
     print("\n========== PRODUCT INVENTORY ==========")
 
+    # Check whether inventory is empty.
     if not inventory:
 
         print("No products available.")
 
         return
 
+    # Display products one by one with numbering.
     for number, (code, product) in enumerate(
         inventory.items(), start=1
     ):
@@ -220,6 +236,7 @@ def search_product_menu() -> None:
 
     code = input("Enter Product Code: ").strip()
 
+    # Reuse find_product() to search the inventory.
     product = find_product(code)
 
     if product is None:
@@ -228,6 +245,7 @@ def search_product_menu() -> None:
 
         return
 
+    # Display details if the product exists.
     print("\nProduct Found!")
 
     print("Name:", product["name"])
@@ -256,26 +274,32 @@ def add_product(
 
     code = code.strip().upper()
 
+    # Product code cannot be empty.
     if not code:
 
         raise ValueError("Product code cannot be empty.")
 
+    # Product name cannot be empty.
     if not name.strip():
 
         raise ValueError("Product name cannot be empty.")
 
+    # Prevent duplicate product codes.
     if code in inventory:
 
         raise ValueError("Product code already exists.")
 
+    # Price must be greater than zero.
     if price <= 0:
 
         raise ValueError("Price must be greater than zero.")
 
+    # Stock cannot be negative.
     if stock < 0:
 
         raise ValueError("Stock cannot be negative.")
 
+    # Add the new product to the inventory dictionary.
     inventory[code] = {
 
         "name": name.strip(),
@@ -284,6 +308,7 @@ def add_product(
 
         "stock": stock,
 
+        # Use General if the user leaves category empty.
         "category": category.strip() or "General"
 
     }
@@ -304,12 +329,14 @@ def add_product_menu() -> None:
 
         name = input("Product Name: ").strip()
 
+        # Reuse safe input functions for numeric values.
         price = get_positive_float("Product Price: ")
 
         stock = get_integer("Initial Stock: ")
 
         category = input("Category: ").strip()
 
+        # Call add_product() to validate and save the product.
         result = add_product(
             code,
             name,
@@ -324,6 +351,7 @@ def add_product_menu() -> None:
 
     except ValueError as error:
 
+        # Catch validation errors raised by add_product().
         print("Error:", error)
 
 
@@ -341,20 +369,25 @@ def update_product(
     Update an existing product.
     """
 
+    # Find the existing product.
     product = find_product(code)
 
+    # Raise KeyError if product does not exist.
     if product is None:
 
         raise KeyError("Product does not exist.")
 
+    # Validate the new product name.
     if not name.strip():
 
         raise ValueError("Product name cannot be empty.")
 
+    # Validate the new price.
     if price <= 0:
 
         raise ValueError("Price must be greater than zero.")
 
+    # Update existing product details.
     product["name"] = name.strip()
 
     product["price"] = price
@@ -381,6 +414,7 @@ def update_product_menu() -> None:
 
         category = input("New Category: ").strip()
 
+        # Call the update function.
         update_product(
             code,
             name,
@@ -392,6 +426,7 @@ def update_product_menu() -> None:
 
     except (ValueError, KeyError) as error:
 
+        # Catch invalid values and missing product errors.
         print("Error:", error)
 
 
@@ -408,12 +443,14 @@ def check_quantity(
     Raise ValueError if quantity is invalid.
     """
 
+    # Quantity must be greater than zero.
     if quantity <= 0:
 
         raise ValueError(
             "Order quantity must be greater than zero."
         )
 
+    # Check whether enough stock is available.
     if quantity > product["stock"]:
 
         raise ValueError(
@@ -434,10 +471,13 @@ def calculate_total(
     Calculate the final order amount.
     """
 
+    # Calculate original amount.
     subtotal = price * quantity
 
+    # Calculate discount amount.
     discount_amount = subtotal * discount / 100
 
+    # Subtract discount from subtotal.
     total = subtotal - discount_amount
 
     return total
@@ -458,23 +498,25 @@ def place_order(
     Stock changes only after all validations pass.
     """
 
+    # Use the global order ID and update it after ordering.
     global next_order_id
 
     code = code.strip().upper()
 
-    # STEP 1: Check product.
+    # STEP 1: Find the product.
 
     product = find_product(code)
 
     if product is None:
 
+        # KeyError means the requested product does not exist.
         raise KeyError("Product not found.")
 
-    # STEP 2: Validate quantity.
+    # STEP 2: Check whether enough stock is available.
 
     check_quantity(product, quantity)
 
-    # STEP 3: Validate discount.
+    # STEP 3: Validate the discount.
 
     if discount < 0 or discount > 100:
 
@@ -482,7 +524,7 @@ def place_order(
             "Discount must be between 0 and 100."
         )
 
-    # STEP 4: Calculate total.
+    # STEP 4: Calculate the final order amount.
 
     total = calculate_total(
         price=product["price"],
@@ -490,7 +532,7 @@ def place_order(
         discount=discount
     )
 
-    # STEP 5: Create order.
+    # STEP 5: Create an order dictionary.
 
     order = {
 
@@ -514,16 +556,18 @@ def place_order(
 
     }
 
-    # STEP 6: Update stock only after validation.
+    # STEP 6: Reduce stock after all validations pass.
 
     product["stock"] -= quantity
 
-    # STEP 7: Save order.
+    # STEP 7: Save order in the order history list.
 
     order_history.append(order)
 
+    # Generate the next order ID.
     next_order_id += 1
 
+    # Return order details to the calling function.
     return order
 
 
@@ -538,20 +582,24 @@ def order_menu() -> None:
 
         code = input("Product Code: ").strip()
 
+        # Get a valid positive quantity.
         quantity = get_positive_integer(
             "Order Quantity: "
         )
 
+        # Get a valid discount between 0 and 100.
         discount = get_discount(
             "Discount Percentage: "
         )
 
+        # Call place_order() to process the order.
         order = place_order(
             code,
             quantity,
             discount
         )
 
+        # Display receipt using the returned order dictionary.
         print("\n========== ORDER RECEIPT ==========")
 
         print("Order ID:", order["order_id"])
@@ -568,6 +616,7 @@ def order_menu() -> None:
 
     except (ValueError, KeyError) as error:
 
+        # Display the reason if the order fails.
         print("\nOrder Failed:", error)
 
 
@@ -582,12 +631,14 @@ def order_history_menu() -> None:
 
     print("\n========== ORDER HISTORY ==========")
 
+    # Check whether any orders exist.
     if not order_history:
 
         print("No orders available.")
 
         return
 
+    # Display each order with numbering.
     for number, order in enumerate(
         order_history, start=1
     ):
@@ -616,16 +667,19 @@ def cancel_order(order_id: int) -> bool:
     Cancel an order and restore its remaining quantity.
     """
 
+    # Search for the order using its ID.
     for order in order_history:
 
         if order["order_id"] == order_id:
 
+            # Only completed orders can be cancelled.
             if order["status"] != "Completed":
 
                 raise ValueError(
                     "Only completed orders can be cancelled."
                 )
 
+            # Find the product related to this order.
             product = find_product(
                 order["product_code"]
             )
@@ -634,19 +688,21 @@ def cancel_order(order_id: int) -> bool:
 
                 raise KeyError("Product no longer exists.")
 
+            # Calculate quantity not already returned.
             remaining_quantity = (
                 order["quantity"] -
                 order["returned_quantity"]
             )
 
-            # Restore only the quantity not already returned.
-
+            # Restore only the remaining quantity to stock.
             product["stock"] += remaining_quantity
 
+            # Change order status.
             order["status"] = "Cancelled"
 
             return True
 
+    # Raise KeyError if no matching order is found.
     raise KeyError("Order ID not found.")
 
 
@@ -663,6 +719,7 @@ def cancel_order_menu() -> None:
             "Enter Order ID: "
         )
 
+        # Call cancel_order() to cancel and restore stock.
         cancel_order(order_id)
 
         print("Order cancelled successfully!")
@@ -690,33 +747,39 @@ def return_product(
     Return the remaining returnable quantity.
     """
 
+    # Return quantity must be positive.
     if quantity <= 0:
 
         raise ValueError(
             "Return quantity must be greater than zero."
         )
 
+    # Search for the order using its ID.
     for order in order_history:
 
         if order["order_id"] == order_id:
 
+            # Cancelled orders cannot be returned.
             if order["status"] != "Completed":
 
                 raise ValueError(
                     "Cancelled orders cannot be returned."
                 )
 
+            # Calculate how many units can still be returned.
             remaining = (
                 order["quantity"] -
                 order["returned_quantity"]
             )
 
+            # Prevent returning more than the ordered quantity.
             if quantity > remaining:
 
                 raise ValueError(
                     f"Only {remaining} units can be returned."
                 )
 
+            # Find the product in inventory.
             product = find_product(
                 order["product_code"]
             )
@@ -725,16 +788,18 @@ def return_product(
 
                 raise KeyError("Product not found.")
 
-            # Update stock after all checks.
-
+            # Update stock after all checks pass.
             product["stock"] += quantity
 
+            # Keep track of the total returned quantity.
             order["returned_quantity"] += quantity
 
+            # Mark order as Returned if all units are returned.
             if order["returned_quantity"] == order["quantity"]:
 
                 order["status"] = "Returned"
 
+            # Return the remaining returnable quantity.
             return (
                 order["quantity"] -
                 order["returned_quantity"]
@@ -760,6 +825,7 @@ def return_product_menu() -> None:
             "Enter Return Quantity: "
         )
 
+        # Process the return and get remaining quantity.
         remaining = return_product(
             order_id,
             quantity
@@ -785,12 +851,12 @@ def delete_product(code: str) -> bool:
 
     code = code.strip().upper()
 
+    # Check whether the product exists.
     if code not in inventory:
 
         raise KeyError("Product not found.")
 
-    # Prevent deletion if an active order still exists.
-
+    # Check whether the product has an active order.
     for order in order_history:
 
         if (
@@ -802,6 +868,7 @@ def delete_product(code: str) -> bool:
                 "Cannot delete a product with active orders."
             )
 
+    # Delete the product from inventory.
     del inventory[code]
 
     return True
@@ -818,6 +885,7 @@ def delete_product_menu() -> None:
 
         code = input("Enter Product Code: ").strip()
 
+        # Ask for confirmation before deleting.
         confirmation = input(
             "Are you sure you want to delete? (yes/no): "
         ).strip().lower()
@@ -828,6 +896,7 @@ def delete_product_menu() -> None:
 
             return
 
+        # Call delete_product() to validate and delete.
         delete_product(code)
 
         print("Product deleted successfully!")
@@ -846,6 +915,7 @@ def generate_sales_report() -> dict:
     Calculate sales statistics from completed orders.
     """
 
+    # Initialize counters and totals.
     completed_orders = 0
 
     cancelled_orders = 0
@@ -856,17 +926,20 @@ def generate_sales_report() -> dict:
 
     total_revenue = 0
 
+    # Check every order in the order history.
     for order in order_history:
 
         if order["status"] == "Completed":
 
             completed_orders += 1
 
+            # Count only units that have not been returned.
             total_items_sold += (
                 order["quantity"] -
                 order["returned_quantity"]
             )
 
+            # Calculate revenue after accounting for returns.
             total_revenue += (
                 order["total"] *
                 (
@@ -884,6 +957,7 @@ def generate_sales_report() -> dict:
 
             returned_orders += 1
 
+    # Return all report values together in a dictionary.
     return {
 
         "total_orders": len(order_history),
@@ -908,6 +982,7 @@ def sales_report_menu() -> None:
 
     print("\n========== SALES REPORT ==========")
 
+    # Get calculated sales information.
     report = generate_sales_report()
 
     print("Total Orders:", report["total_orders"])
@@ -935,6 +1010,7 @@ def main() -> None:
     Run the inventory and order management system.
     """
 
+    # Keep showing the menu until the user chooses Exit.
     while True:
 
         print("\n==========================================")
@@ -972,6 +1048,8 @@ def main() -> None:
             choice = input(
                 "Enter your choice: "
             ).strip()
+
+            # Run the function matching the user's choice.
 
             if choice == "1":
 
@@ -1017,7 +1095,7 @@ def main() -> None:
 
                 print("\nThank you for using the system!")
 
-                break
+                break  # Stop the menu loop.
 
             else:
 
@@ -1025,8 +1103,9 @@ def main() -> None:
 
         except Exception as error:
 
-            # Unexpected errors are displayed rather than
-            # silently ignored. Investigate these during debugging.
+            # Catch unexpected errors so the application
+            # does not immediately stop.
+            # Useful for debugging unexpected problems.
 
             print("\nUnexpected application error:", error)
 
@@ -1035,7 +1114,8 @@ def main() -> None:
 # 18. START APPLICATION
 # ------------------------------------------------------------
 
+# Run main() only when this file is executed directly.
+
 if __name__ == "__main__":
 
     main()
-
