@@ -19,6 +19,9 @@
 # 1. PRODUCT DATABASE
 # ------------------------------------------------------------
 
+# Dictionary containing all products.
+# Product code is the key; product details are stored inside.
+
 inventory = {
 
     "PR101": {
@@ -59,12 +62,10 @@ inventory = {
 }
 
 
-# Store customer orders.
-
+# List to store all customer orders.
 order_history = []
 
-# Generate unique order numbers.
-
+# Starting order ID. It increases after every successful order.
 next_order_id = 1001
 
 
@@ -80,8 +81,10 @@ def find_product(product_code: str) -> dict | None:
     Otherwise return None.
     """
 
+    # Remove extra spaces and convert code to uppercase.
     product_code = product_code.strip().upper()
 
+    # .get() returns the product if found, otherwise None.
     return inventory.get(product_code)
 
 
@@ -96,11 +99,16 @@ def display_products() -> None:
 
     print("\n========== PRODUCT INVENTORY ==========")
 
+    # Check whether the inventory dictionary is empty.
     if not inventory:
 
         print("No products available.")
 
-        return
+        return  # Stop the function if no products exist.
+
+    # Display column headings.
+    # < means left alignment.
+    # Numbers represent the total width of each column.
 
     print(
         f"{'No.':<5}"
@@ -111,11 +119,18 @@ def display_products() -> None:
         f"{'Category':<15}"
     )
 
+    # Print a separator line containing 70 hyphens.
     print("-" * 70)
+
+    # .items() gives both product code and product details.
+    # enumerate() adds numbering, starting from 1.
 
     for number, (code, product) in enumerate(
         inventory.items(), start=1
     ):
+
+        # Display product information in aligned columns.
+        # Same formatting as the headings above.
 
         print(
             f"{number:<5}"
@@ -138,14 +153,17 @@ def search_product() -> None:
 
     code = input("\nEnter Product Code: ").strip()
 
+    # Reuse find_product() instead of searching the dictionary again.
     product = find_product(code)
 
+    # None means the product was not found.
     if product is None:
 
         print("Product not found.")
 
         return
 
+    # Display product details if found.
     print("\n========== PRODUCT DETAILS ==========")
 
     print("Product Name:", product["name"])
@@ -172,12 +190,16 @@ def calculate_total(
     Discount is optional and defaults to zero.
     """
 
+    # Original amount before discount.
     subtotal = price * quantity
 
+    # Calculate discount amount.
     discount_amount = subtotal * discount / 100
 
+    # Subtract discount from subtotal.
     final_total = subtotal - discount_amount
 
+    # Return the calculated amount to the calling function.
     return final_total
 
 
@@ -201,10 +223,12 @@ def add_product(
 
     product_code = product_code.strip().upper()
 
+    # Prevent duplicate product codes.
     if product_code in inventory:
 
         return False
 
+    # Add new product details to the inventory dictionary.
     inventory[product_code] = {
 
         "name": name,
@@ -237,11 +261,15 @@ def update_product(
     Return False if product does not exist.
     """
 
+    # Reuse find_product() to get existing product details.
     product = find_product(product_code)
 
     if product is None:
 
         return False
+
+    # Update existing dictionary values.
+    # Stock remains unchanged.
 
     product["name"] = name
 
@@ -267,10 +295,12 @@ def check_quantity(
     Otherwise return False.
     """
 
+    # Quantity must be greater than zero.
     if quantity <= 0:
 
         return False
 
+    # Customer cannot order more than available stock.
     if quantity > product["stock"]:
 
         return False
@@ -300,23 +330,30 @@ def place_order(
     Otherwise return None.
     """
 
+    # global allows us to modify the variable outside this function.
     global next_order_id
 
+    # Find the requested product.
     product = find_product(product_code)
 
     if product is None:
 
         return None
 
+    # Check whether enough stock is available.
+    # Reuse check_quantity() instead of repeating its logic.
+
     if not check_quantity(product, quantity):
 
         return None
 
+    # Discount must be between 0 and 100.
     if discount < 0 or discount > 100:
 
         return None
 
     # Calculate order amount.
+    # Keyword arguments specify which value goes to which parameter.
 
     total = calculate_total(
         price=product["price"],
@@ -324,7 +361,7 @@ def place_order(
         discount=discount
     )
 
-    # Create order information.
+    # Create a dictionary containing order information.
 
     order = {
 
@@ -346,16 +383,16 @@ def place_order(
 
     }
 
-    # Reduce stock.
-
+    # Reduce available stock after successful order.
     product["stock"] -= quantity
 
-    # Save order.
-
+    # Add the order dictionary to the order history list.
     order_history.append(order)
 
+    # Increase order ID for the next order.
     next_order_id += 1
 
+    # Return the complete order dictionary.
     return order
 
 
@@ -373,26 +410,33 @@ def cancel_order(order_id: int) -> bool:
     Return False if order is unavailable.
     """
 
+    # Search through all previously placed orders.
     for order in order_history:
 
+        # Find the order matching the given ID.
         if order["order_id"] == order_id:
 
+            # Prevent cancelling the same order twice.
             if order["status"] == "Cancelled":
 
                 return False
 
+            # Find the product associated with this order.
             product = find_product(
                 order["product_code"]
             )
 
+            # Restore the previously ordered quantity.
             if product is not None:
 
                 product["stock"] += order["quantity"]
 
+            # Change order status to Cancelled.
             order["status"] = "Cancelled"
 
             return True
 
+    # No matching order ID was found.
     return False
 
 
@@ -405,6 +449,7 @@ def get_order_history() -> list:
     Return all customer orders.
     """
 
+    # Return the complete order history list.
     return order_history
 
 
@@ -419,6 +464,7 @@ def add_product_menu() -> None:
 
     print("\n========== ADD NEW PRODUCT ==========")
 
+    # Collect information from the user.
     code = input("Product Code: ").strip()
 
     name = input("Product Name: ").strip()
@@ -429,7 +475,8 @@ def add_product_menu() -> None:
 
     category = input("Category: ").strip()
 
-    # Positional arguments.
+    # Positional arguments:
+    # Values are passed according to parameter order.
 
     result = add_product(
         code,
@@ -439,6 +486,7 @@ def add_product_menu() -> None:
         category
     )
 
+    # True means product was added successfully.
     if result:
 
         print("\nProduct added successfully!")
@@ -467,7 +515,9 @@ def update_product_menu() -> None:
 
     category = input("New Category: ").strip()
 
-    # Keyword arguments.
+    # Keyword arguments:
+    # Parameter names are explicitly mentioned.
+    # Order of arguments does not matter.
 
     result = update_product(
         product_code=code,
@@ -504,12 +554,16 @@ def order_menu() -> None:
         input("Discount Percentage (0 if none): ")
     )
 
+    # Call place_order() to handle all order processing.
+    # The returned dictionary is stored in order.
+
     order = place_order(
         product_code=code,
         quantity=quantity,
         discount=discount
     )
 
+    # None means the order could not be placed.
     if order is None:
 
         print("\nUnable to place order.")
@@ -518,6 +572,7 @@ def order_menu() -> None:
 
         return
 
+    # Display receipt using the returned order dictionary.
     print("\n========== ORDER RECEIPT ==========")
 
     print("Order ID:", order["order_id"])
@@ -546,6 +601,7 @@ def order_history_menu() -> None:
 
     print("\n========== CUSTOMER ORDER HISTORY ==========")
 
+    # Get order history from the function.
     orders = get_order_history()
 
     if not orders:
@@ -554,6 +610,7 @@ def order_history_menu() -> None:
 
         return
 
+    # enumerate() adds order numbering starting from 1.
     for number, order in enumerate(orders, start=1):
 
         print("\nOrder Number:", number)
@@ -582,6 +639,7 @@ def cancel_order_menu() -> None:
 
     order_id = int(input("Enter Order ID: "))
 
+    # Call cancel_order() and store its True/False result.
     result = cancel_order(order_id)
 
     if result:
@@ -606,6 +664,7 @@ def main() -> None:
     Run the inventory and order management application.
     """
 
+    # Infinite loop keeps showing the menu until the user exits.
     while True:
 
         print("\n====================================")
@@ -633,6 +692,8 @@ def main() -> None:
         print("====================================")
 
         choice = input("Enter your choice: ").strip()
+
+        # Call the corresponding function based on user choice.
 
         if choice == "1":
 
@@ -666,7 +727,7 @@ def main() -> None:
 
             print("\nThank you for using the system!")
 
-            break
+            break  # Exit the while loop.
 
         else:
 
@@ -676,6 +737,9 @@ def main() -> None:
 # ------------------------------------------------------------
 # 18. START APPLICATION
 # ------------------------------------------------------------
+
+# This condition checks whether this file is being run directly.
+# If yes, start the application by calling main().
 
 if __name__ == "__main__":
 
