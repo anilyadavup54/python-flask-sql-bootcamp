@@ -1,7 +1,7 @@
 {
     "PR101": {
         "name": "Laptop",
-        "price": 55000,
+        "price": 56000.0,
         "stock": 10,
         "category": "Electronics"
     },
@@ -27,6 +27,30 @@
         "name": "USB Cable",
         "price": 200,
         "stock": 20,
+        "category": "Accessories"
+    },
+    "PR106": {
+        "name": "Webcam",
+        "price": 2500.0,
+        "stock": 0,
+        "category": "Accessories"
+    },
+    "PR109": {
+        "name": "Headphones",
+        "price": 1500.0,
+        "stock": 0,
+        "category": "Accessories"
+    },
+    "PR107": {
+        "name": "Smpartphone-H",
+        "price": 450000.0,
+        "stock": 3,
+        "category": "Electronics"
+    },
+    "PR110": {
+        "name": "Earphone",
+        "price": 400.0,
+        "stock": 45,
         "category": "Accessories"
     }
 }

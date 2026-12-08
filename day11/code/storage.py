@@ -1,14 +1,16 @@
 # ============================================================
-# STORAGE: SAVE AND LOAD DATA AS JSON FILES
+# STORAGE: SAVE AND LOAD DATA
 #
 # TOPICS:
-# 1. JSON files
-# 2. File paths with pathlib
-# 3. Reading and writing files with "with"
-# 4. Missing and damaged files
+# 1. JSON files for orders
+# 2. CSV files for products
+# 3. File paths with pathlib
+# 4. Reading and writing files with "with"
+# 5. Missing and damaged files
 # ============================================================
 
 # Built-in modules
+import csv
 import json
 from pathlib import Path
 
@@ -23,12 +25,125 @@ from data import inventory, order_history
 # The folder where this file is saved.
 PROJECT_FOLDER = Path(__file__).parent
 
-# The data folder and the two JSON files inside it.
+# The data folder and storage files inside it.
 DATA_FOLDER = PROJECT_FOLDER / "data"
 
-PRODUCTS_FILE = DATA_FOLDER / "products.json"
+PRODUCTS_FILE = DATA_FOLDER / "products.csv"
 
 ORDERS_FILE = DATA_FOLDER / "orders.json"
+
+PRODUCT_COLUMNS = ["code", "name", "price", "stock", "category"]
+
+
+# ------------------------------------------------------------
+# READ A CSV FILE
+# ------------------------------------------------------------
+
+def read_csv_file(path: Path, empty_value):
+    """
+    Read a product CSV file.
+
+    Missing file: return empty_value.
+    Missing columns or invalid rows: raise ValueError.
+    """
+
+    if not path.exists():
+
+        print(f"{path.name} not found. Starting with empty data.")
+
+        return empty_value
+
+    products = {}
+
+    try:
+
+        with open(path, "r", encoding="utf-8", newline="") as file:
+
+            reader = csv.DictReader(file)
+
+            if reader.fieldnames is None:
+
+                raise ValueError(f"{path.name} contains no column names.")
+
+            missing_columns = [
+                column
+                for column in PRODUCT_COLUMNS
+                if column not in reader.fieldnames
+            ]
+
+            if missing_columns:
+
+                raise ValueError(
+                    f"{path.name} is missing columns: "
+                    f"{', '.join(missing_columns)}"
+                )
+
+            for line_number, row in enumerate(reader, start=2):
+
+                code = (row["code"] or "").strip().upper()
+
+                name = (row["name"] or "").strip()
+
+                category = (row["category"] or "").strip() or "General"
+
+                if not code:
+
+                    raise ValueError(
+                        f"{path.name} line {line_number}: Product code cannot be empty."
+                    )
+
+                if not name:
+
+                    raise ValueError(
+                        f"{path.name} line {line_number}: Product name cannot be empty."
+                    )
+
+                try:
+
+                    price = float(row["price"])
+
+                    stock = int(row["stock"])
+
+                except (TypeError, ValueError):
+
+                    raise ValueError(
+                        f"{path.name} line {line_number}: "
+                        "Price must be a number and stock must be an integer."
+                    )
+
+                if price <= 0:
+
+                    raise ValueError(
+                        f"{path.name} line {line_number}: "
+                        "Price must be greater than zero."
+                    )
+
+                if stock < 0:
+
+                    raise ValueError(
+                        f"{path.name} line {line_number}: "
+                        "Stock cannot be negative."
+                    )
+
+                if code in products:
+
+                    raise ValueError(
+                        f"{path.name} line {line_number}: "
+                        f"Duplicate product code: {code}"
+                    )
+
+                products[code] = {
+                    "name": name,
+                    "price": price,
+                    "stock": stock,
+                    "category": category
+                }
+
+    except csv.Error as error:
+
+        raise ValueError(f"{path.name} contains invalid CSV data: {error}")
+
+    return products
 
 
 # ------------------------------------------------------------
@@ -89,6 +204,38 @@ def write_json_file(path: Path, data) -> None:
 
 
 # ------------------------------------------------------------
+# WRITE A CSV FILE SAFELY
+# ------------------------------------------------------------
+
+def write_csv_file(path: Path, data: dict) -> None:
+    """
+    Save product inventory to a CSV file safely.
+    """
+
+    path.parent.mkdir(exist_ok=True)
+
+    temp_path = path.with_suffix(".tmp")
+
+    with open(temp_path, "w", encoding="utf-8", newline="") as file:
+
+        writer = csv.DictWriter(file, fieldnames=PRODUCT_COLUMNS)
+
+        writer.writeheader()
+
+        for code, product in data.items():
+
+            writer.writerow({
+                "code": code,
+                "name": product["name"],
+                "price": product["price"],
+                "stock": product["stock"],
+                "category": product["category"]
+            })
+
+    temp_path.replace(path)
+
+
+# ------------------------------------------------------------
 # LOAD ALL DATA
 # ------------------------------------------------------------
 
@@ -99,7 +246,7 @@ def load_data() -> None:
 
     # Read BOTH files first.
     # If one file is damaged, nothing is changed.
-    products = read_json_file(PRODUCTS_FILE, {})
+    products = read_csv_file(PRODUCTS_FILE, {})
 
     orders = read_json_file(ORDERS_FILE, [])
 
@@ -124,7 +271,7 @@ def save_data() -> None:
     Save products and orders to the JSON files.
     """
 
-    write_json_file(PRODUCTS_FILE, inventory)
+    write_csv_file(PRODUCTS_FILE, inventory)
 
     write_json_file(ORDERS_FILE, order_history)
 

@@ -1,0 +1,11 @@
+code,name,price,stock,category
+PR101,Laptop,56000.0,10,Electronics
+PR102,Mouse,500.0,50,Accessories
+PR103,Keyboard,1200.0,30,Accessories
+PR104,Monitor,12000.0,15,Electronics
+PR105,USB Cable,200.0,20,Accessories
+PR106,Webcam,2500.0,0,Accessories
+PR109,Headphones,1500.0,0,Accessories
+PR107,Smpartphone-H,450000.0,3,Electronics
+PR110,Earphone,400.0,45,Accessories
+PR112,Mouse XP,455.99,45,Accessories

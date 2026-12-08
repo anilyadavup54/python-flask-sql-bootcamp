@@ -51,7 +51,7 @@ def main() -> None:
     Run the inventory and order management system.
     """
 
-    # Load products and orders from the JSON files.
+    # Load products from CSV and orders from JSON.
     try:
 
         load_data()
@@ -106,9 +106,7 @@ def main() -> None:
 
         try:
 
-            choice = input(
-                "Enter your choice: "
-            ).strip()
+            choice = input("Enter your choice: ").strip();
 
             # Run the function matching the user's choice.
 

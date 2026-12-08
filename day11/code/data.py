@@ -14,7 +14,7 @@
 # ------------------------------------------------------------
 
 # Product code is the key, and product details are the value.
-# Loaded from data/products.json
+# Loaded from data/products.csv
 inventory = {}
 
 
