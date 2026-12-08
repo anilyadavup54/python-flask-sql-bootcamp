@@ -30,7 +30,7 @@ DATA_FOLDER = PROJECT_FOLDER / "data"
 
 PRODUCTS_FILE = DATA_FOLDER / "products.csv"
 
-ORDERS_FILE = DATA_FOLDER / "orders.json"
+# ORDERS_FILE = DATA_FOLDER / "orders.json"
 
 PRODUCT_COLUMNS = ["code", "name", "price", "stock", "category"]
 
@@ -150,57 +150,57 @@ def read_csv_file(path: Path, empty_value):
 # READ A JSON FILE
 # ------------------------------------------------------------
 
-def read_json_file(path: Path, empty_value):
-    """
-    Read data from a JSON file.
+# def read_json_file(path: Path, empty_value):
+#     """
+#     Read data from a JSON file.
 
-    Missing file: return empty_value.
-    Damaged file: raise ValueError, so the file is not overwritten.
-    """
+#     Missing file: return empty_value.
+#     Damaged file: raise ValueError, so the file is not overwritten.
+#     """
 
-    # The file does not exist yet.
-    if not path.exists():
+#     # The file does not exist yet.
+#     if not path.exists():
 
-        print(f"{path.name} not found. Starting with empty data.")
+#         print(f"{path.name} not found. Starting with empty data.")
 
-        return empty_value
+#         return empty_value
 
-    try:
+#     try:
 
-        # "with" closes the file automatically.
-        with open(path, "r", encoding="utf-8") as file:
+#         # "with" closes the file automatically.
+#         with open(path, "r", encoding="utf-8") as file:
 
-            return json.load(file)
+#             return json.load(file)
 
-    except json.JSONDecodeError:
+#     except json.JSONDecodeError:
 
-        # The file exists, but it is not valid JSON.
-        raise ValueError(
-            f"{path.name} contains invalid data. Please fix or restore it."
-        )
+#         # The file exists, but it is not valid JSON.
+#         raise ValueError(
+#             f"{path.name} contains invalid data. Please fix or restore it."
+#         )
 
 
-# ------------------------------------------------------------
-# WRITE A JSON FILE SAFELY
-# ------------------------------------------------------------
+# # ------------------------------------------------------------
+# # WRITE A JSON FILE SAFELY
+# # ------------------------------------------------------------
 
-def write_json_file(path: Path, data) -> None:
-    """
-    Save data to a JSON file safely.
-    """
+# def write_json_file(path: Path, data) -> None:
+#     """
+#     Save data to a JSON file safely.
+#     """
 
-    # Create the data folder if it does not exist.
-    path.parent.mkdir(exist_ok=True)
+#     # Create the data folder if it does not exist.
+#     path.parent.mkdir(exist_ok=True)
 
-    # STEP 1: Write to a temporary file first.
-    temp_path = path.with_suffix(".tmp")
+#     # STEP 1: Write to a temporary file first.
+#     temp_path = path.with_suffix(".tmp")
 
-    with open(temp_path, "w", encoding="utf-8") as file:
+#     with open(temp_path, "w", encoding="utf-8") as file:
 
-        json.dump(data, file, indent=4)
+#         json.dump(data, file, indent=4)
 
-    # STEP 2: Replace the real file only after writing finished.
-    temp_path.replace(path)
+#     # STEP 2: Replace the real file only after writing finished.
+#     temp_path.replace(path)
 
 
 # ------------------------------------------------------------
@@ -248,7 +248,7 @@ def load_data() -> None:
     # If one file is damaged, nothing is changed.
     products = read_csv_file(PRODUCTS_FILE, {})
 
-    orders = read_json_file(ORDERS_FILE, [])
+    # orders = read_json_file(ORDERS_FILE, [])
 
     # Fill the shared inventory and order_history.
     # We use clear() and update()/extend() instead of "=",
@@ -273,7 +273,7 @@ def save_data() -> None:
 
     write_csv_file(PRODUCTS_FILE, inventory)
 
-    write_json_file(ORDERS_FILE, order_history)
+    # write_json_file(ORDERS_FILE, order_history)
 
 
 # ------------------------------------------------------------
